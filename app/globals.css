@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+/*
+ * Token desain.
+ * ink   #000     latar, menyatu dengan bagian bawah foto hero
+ * paper #f5f5f7  teks utama (kontras 19.3:1 di atas hitam)
+ * mute  #86868b  teks sekunder (kontras 6.0:1 di atas hitam)
+ * line  #2c2c2e  garis dan border netral
+ * accent #1d4e7e biru almamater. Kontrasnya terhadap hitam hanya 2.4:1, jadi TIDAK dipakai
+ *               untuk teks. Dipakai sebagai isi tombol utama (teks putih di atasnya 8.6:1)
+ *               dan garis progres timeline.
+ */
+/*
+ * Token desain. Warna netral berasal dari variabel tema, jadi satu kelas (text-paper, bg-ink, dst.)
+ * otomatis benar di bagian gelap maupun terang. Bagian diberi atribut data-theme="dark|light".
+ *
+ * Gelap: bg #000, teks #f5f5f7 (19.3:1), sekunder #86868b (6.0:1)
+ * Terang: bg #f5f5f7, teks #1d1d1f (15.5:1), sekunder #6e6e73 (4.7:1), kartu #fff
+ * Aksen #1d4e7e biru almamater: isi tombol (teks putih 8.6:1), garis progres, cahaya hero,
+ * dan teks aksen di bagian terang (7.9:1). Di bagian gelap teks aksen memakai #8db9e4 (9.5:1).
+ */
+@theme inline {
+  --color-ink: var(--bg);
+  --color-paper: var(--fg);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-surface: var(--surface);
+  --color-accent-text: var(--accent-text);
+}
+
+@theme {
+  --color-accent: #1d4e7e;
+  --color-accent-hover: #2a6299;
+  --color-accent-line: #2f6aa3;
+
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(3rem, 10vw, 9rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.04em;
+  --text-hero: clamp(3rem, 6.2vw, 6.75rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.04em;
+  --text-heading: clamp(2.75rem, 7.5vw, 7rem);
+  --text-heading--line-height: 0.95;
+  --text-heading--letter-spacing: -0.035em;
+  --text-lead: clamp(1.75rem, 4vw, 3.25rem);
+  --text-lead--line-height: 1.14;
+  --text-lead--letter-spacing: -0.02em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #000000;
+  --fg: #f5f5f7;
+  --mute: #86868b;
+  --line: #2c2c2e;
+  --line-strong: #6e6e73;
+  --surface: #0d0d0f;
+  --accent-text: #8db9e4;
+}
+[data-theme="light"] {
+  --bg: #f5f5f7;
+  --fg: #1d1d1f;
+  --mute: #6e6e73;
+  --line: #d2d2d7;
+  --line-strong: #86868b;
+  --surface: #ffffff;
+  --accent-text: #1d4e7e;
+}
+
+@layer base {
+  html {
+    background: #000;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  /* R-39: semua kontrol aktif menunjukkan pointer, yang nonaktif not-allowed. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Fokus keyboard: cincin terang, kontras tinggi di atas hitam. */
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  /* Mask per kata untuk reveal huruf dari bawah. Padding memberi ruang untuk descender. */
+  .split-mask {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  /*
+   * Motif identitas: semua gambar besar larut ke hitam di tepi bawahnya,
+   * meneruskan cara foto hero menyatu dengan latar.
+   */
+  .fade-to-ink {
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  }
+  .fade-to-ink-soft {
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+
+  /*
+   * Riset: tumpukan kartu "sticky". Setiap kartu menempel di atas layar dan kartu berikutnya
+   * naik menutupinya. Murni CSS, jadi semua kartu selalu tampil (juga di mobile dan tanpa JS).
+   */
+  .stack-card {
+    position: sticky;
+    top: calc(5rem + var(--i) * 1.5rem);
+  }
+
+  /*
+   * Busur sertifikat prestasi. Setiap kartu berputar mengelilingi titik pusat lingkaran
+   * yang berada jauh di bawah kartu (transform-origin), jadi kartu tersusun setengah lingkaran.
+   * --d (jarak dari kartu aktif) diisi oleh komponen; transisi hanya transform dan opacity.
+   */
+  .arc-stage {
+    --R: 1000px;
+    --step: 15deg;
+    --cw: 340px;
+  }
+  @media (max-width: 767px) {
+    .arc-stage {
+      --R: 620px;
+      --step: 21deg;
+      --cw: 220px;
+    }
+  }
+  .arc-card {
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    width: var(--cw);
+    margin-left: calc(var(--cw) / -2);
+    transform-origin: 50% var(--R);
+    transform: rotate(calc(var(--d) * var(--step)));
+    transition:
+      transform 0.9s var(--ease-out-expo),
+      opacity 0.6s ease;
+  }
+  .arc-card > .arc-face {
+    transform-origin: 50% 100%;
+    transition: transform 0.9s var(--ease-out-expo);
+  }
+
+  /* Tumpukan kartu 3D (galeri, HKI): kartu aktif di depan, tetangganya mundur ke belakang. */
+  .deck-stage {
+    perspective: 1400px;
+    --cw: 320px;
+  }
+  @media (max-width: 767px) {
+    .deck-stage {
+      --cw: 230px;
+    }
+  }
+  .deck-card {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: var(--cw);
+    margin-left: calc(var(--cw) / -2);
+    transform-style: preserve-3d;
+    transition:
+      transform 0.85s var(--ease-out-expo),
+      opacity 0.6s ease;
+  }
+
+  /* Baris logo keahlian yang berjalan. Berhenti saat disorot, difokus, atau dijeda. */
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-dur, 36s) linear infinite;
+  }
+  .marquee[data-dir="right"] .marquee-track {
+    animation-direction: reverse;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  [data-paused="true"] .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .marquee-track {
+      animation: none !important;
+      width: auto;
+      flex-wrap: wrap;
+    }
+    .marquee-dup {
+      display: none;
+    }
+  }
+
+  /* Galeri HKI: gulir horizontal dengan snap, scrollbar tipis. */
+  .hscroll {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    overscroll-behavior-x: contain;
+  }
+  .hscroll > * {
+    scroll-snap-align: start;
+  }
+
+  /* Indikator scroll: berjalan 3 kali (4.2 detik) lalu berhenti, jadi tidak perlu tombol jeda. */
+  .scroll-cue {
+    animation: scroll-cue 1.4s var(--ease-out-expo) 1.6s 3 both;
+  }
+  @keyframes scroll-cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(260%);
+    }
+  }
+
+  /* Modal publikasi: transisi masuk dan keluar dengan CSS saja. */
+  .pub-dialog {
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 0.35s var(--ease-out-expo),
+      transform 0.45s var(--ease-out-expo),
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+  .pub-dialog[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @starting-style {
+    .pub-dialog[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  .pub-dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background 0.35s ease,
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+  .pub-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+  /* Glass, elemen ke-2 dari 2 yang diizinkan (yang lain: navbar). */
+  .glass-panel {
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+  }
+  @starting-style {
+    .pub-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+}
+
+/* ---------- Galeri: ponsel yang berputar lalu memenuhi layar ---------- */
+@layer components {
+  .phone {
+    /* Ukuran dasar dalam orientasi landscape. Skala sebenarnya dihitung GSAP sesuai layar. */
+    --pw: 1000px;
+    --ph: 462px;
+    --bezel: 16px;
+    position: relative;
+    width: var(--pw);
+    height: var(--ph);
+    flex: none;
+    border-radius: 74px;
+    padding: var(--bezel);
+    background: #0a0a0b;
+    box-shadow:
+      inset 0 0 0 2px #3a3a3c,
+      inset 0 0 0 6px #0a0a0b,
+      inset 0 0 0 7px #232325;
+  }
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 58px;
+    background: #000;
+    isolation: isolate;
+  }
+  .phone-island {
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    width: 34px;
+    height: 118px;
+    margin-top: -59px;
+    border-radius: 999px;
+    background: #000;
+    z-index: 5;
+  }
+  .phone-btn {
+    position: absolute;
+    background: #2a2a2c;
+    border-radius: 4px;
+  }
+  .gallery-static {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-motion {
+      display: none;
+    }
+    .gallery-static {
+      display: block;
+    }
+  }
+
+  /* ---------- Arsip: folder macOS dan jendela Finder ---------- */
+  .folder-stage {
+    --fw: 300px;
+  }
+  @media (max-width: 767px) {
+    .folder-stage {
+      --fw: 220px;
+    }
+  }
+  .folder {
+    position: relative;
+    width: var(--fw);
+    aspect-ratio: 300 / 236;
+  }
+  .folder-front {
+    transform-origin: 50% 100%;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .folder:hover .folder-front,
+  .folder:focus-visible .folder-front {
+    transform: perspective(600px) rotateX(-14deg);
+  }
+  .folder-file {
+    position: absolute;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .folder:hover .folder-file,
+  .folder:focus-visible .folder-file {
+    translate: 0 -10px;
+  }
+  .finder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 8px 4px;
+  }
+  @media (max-width: 639px) {
+    .finder-grid {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
